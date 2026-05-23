@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>MoodSutra | Hindi Songs by Mood</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at 10% 20%, #0a0f1e, #03060c);
+            min-height: 100vh;
+            color: #eef4ff;
+            padding: 2rem 1.5rem;
+        }
+
+        /* main container */
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* header section */
+        .hero {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .hero h1 {
+            font-size: 3.2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #F9A8D4, #A78BFA, #5EEAD4);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            color: #b9c7d9;
+            margin-top: 0.6rem;
+            border-left: 3px solid #f472b6;
+            display: inline-block;
+            padding-left: 1rem;
+        }
+
+        /* mood grid */
+        .mood-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 3rem;
+        }
+
+        .mood-btn {
+            background: rgba(20, 28, 40, 0.7);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(139, 92, 246, 0.4);
+            padding: 0.85rem 1.8rem;
+            border-radius: 60px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #e2e8ff;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            letter-spacing: 0.3px;
+        }
+
+        .mood-btn i {
+            margin-right: 8px;
+            font-style: normal;
+        }
+
+        .mood-btn:hover {
+            transform: translateY(-3px);
+            background: #2d3a5e;
+            border-color: #c084fc;
+            color: white;
+            box-shadow: 0 10px 20px -5px rgba(0,0,0,0.5);
+        }
+
+        .mood-btn.active {
+            background: linear-gradient(95deg, #7c3aed, #db2777);
+            border: none;
+            color: white;
+            box-shadow: 0 6px 14px rgba(124, 58, 237, 0.4);
+        }
+
+        /* recommendation panel */
+        .rec-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #2d3a5e;
+            padding-bottom: 0.5rem;
+        }
+
+        .rec-header h2 {
+            font-size: 1.7rem;
+            font-weight: 600;
+            background: linear-gradient(to right, #c4b5fd, #fbcfe8);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .song-count {
+            background: #1e293b;
+            padding: 0.3rem 0.8rem;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #a5f3fc;
+        }
+
+        /* songs grid (endless scroll container) */
+        .songs-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0 3rem 0;
+        }
+
+        .song-card {
+            background: #0f172ad9;
+            backdrop-filter: blur(8px);
+            border-radius: 28px;
+            padding: 1.2rem 1.2rem 1.4rem 1.2rem;
+            transition: all 0.25s ease-in-out;
+            border: 1px solid rgba(203, 213, 225, 0.1);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+            cursor: pointer;
+        }
+
+        .song-card:hover {
+            transform: translateY(-6px);
+            background: #1e293b;
+            border-color: #a78bfa;
+            box-shadow: 0 20px 30px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .song-title {
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin-bottom: 0.4rem;
+            color: #f0f3ff;
+            letter-spacing: -0.2px;
+        }
+
+        .song-artist {
+            font-size: 0.9rem;
+            color: #b9c7d9;
+            margin-bottom: 0.6rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .song-artist::before {
+            content: "🎤";
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+
+        .mood-tag {
+            display: inline-block;
+            background: #2d3a5e80;
+            border-radius: 50px;
+            padding: 0.2rem 0.8rem;
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: #cbd5e6;
+            margin-top: 0.6rem;
+            letter-spacing: 0.4px;
+        }
+
+        .click-hint {
+            font-size: 0.7rem;
+            text-align: right;
+            margin-top: 0.8rem;
+            color: #7e8aa8;
+        }
+
+        /* loading & end message */
+        .loader {
+            text-align: center;
+            padding: 2rem;
+            color: #a78bfa;
+            font-weight: 500;
+            font-size: 1rem;
+        }
+
+        .end-message {
+            text-align: center;
+            padding: 1.5rem;
+            color: #6b7280;
+            font-style: italic;
+            border-top: 1px dashed #2d3a5e;
+            margin-top: 1rem;
+        }
+
+        /* footer */
+        .footer {
+            text-align: center;
+            margin-top: 3rem;
+            font-size: 0.8rem;
+            color: #4b556b;
+            border-top: 1px solid #1e293b;
+            padding-top: 2rem;
+        }
+
+        @media (max-width: 640px) {
+            body {
+                padding: 1rem;
+            }
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+            .mood-btn {
+                padding: 0.5rem 1.2rem;
+                font-size: 0.9rem;
+            }
+            .song-title {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="hero">
+        <h1>🎧 Moodify</h1>
+        <p>Get song recommendation based on your vibe</p>
+    </div>
+
+    <div class="mood-grid" id="moodGrid">
+        <!-- moods injected via JS but static for clarity, but dynamic generation also fine -->
+    </div>
+
+    <div class="rec-header">
+        <h2>🎶 Songs according to your mood</h2>
+        <div class="song-count" id="songCount">0 songs</div>
+    </div>
+
+    <div id="songsWrapper">
+        <div class="songs-container" id="songsContainer"></div>
+        <div id="loadTrigger" style="height: 20px;"></div>
+        <div id="endMessageContainer"></div>
+    </div>
+    <div class="footer">
+        🌙 Endless Hindi melodies • Tap any song to feel the vibe • Infinite scroll
+    </div>
+</div>
+
+<script>
+    // ---------- EXTENSIVE HINDI SONG DATABASE (mood based) ----------
+    // Each entry: { title, artist, mood }
+    // We'll generate a master song list with multiple moods and enable endless suggestions per selected mood.
+    // To make "endless" dynamic, we'll store a master array and filter by mood, then paginate in chunks.
+    
+    const MASTER_SONGS = [
+        // ROMANTIC (ishq, pyaar, love)
+        { title: "Tum Hi Ho", artist: "Arijit Singh", mood: "romantic" },
+        { title: "Raabta", artist: "Arijit Singh", mood: "romantic" },
+        { title: "Gerua", artist: "Arijit Singh, Antara Mitra", mood: "romantic" },
+        { title: "Hasi Ban Gaye", artist: "Ami Mishra, Shreya Ghoshal", mood: "romantic" },
+        { title: "Pehla Nasha", artist: "Udit Narayan, Sadhana Sargam", mood: "romantic" },
+        { title: "Tum Se Hi", artist: "Mohit Chauhan", mood: "romantic" },
+        { title: "Kaun Tujhe", artist: "Palak Muchhal", mood: "romantic" },
+        { title: "Mere Maula", artist: "K.K.", mood: "romantic" },
+        { title: "Janam Janam", artist: "Arijit Singh, Antara Mitra", mood: "romantic" },
+        { title: "Bol Do Na Zara", artist: "Armaan Malik", mood: "romantic" },
+        { title: "Tera Ban Jaunga", artist: "Akhil Sachdeva, Tulsi Kumar", mood: "romantic" },
+        { title: "Dil Diyan Gallan", artist: "Atif Aslam", mood: "romantic" },
+        
+        // Energetic / Party / Dance
+        { title: "The Punjaabban Song", artist: "Guru Randhawa", mood: "energetic" },
+        { title: "Kala Chashma", artist: "Badshah, Amar Arshi", mood: "energetic" },
+        { title: "Morni Banke", artist: "Badshah, Guru Randhawa", mood: "energetic" },
+        { title: "High Rated Gabru", artist: "Guru Randhawa", mood: "energetic" },
+        { title: "Kar Gayi Chull", artist: "Badshah, Aastha Gill", mood: "energetic" },
+        { title: "Illegal Weapon 2.0", artist: "Jasmine Sandlas, Garry Sandhu", mood: "energetic" },
+        { title: "Naach Meri Rani", artist: "Guru Randhawa, Nikhita Gandhi", mood: "energetic" },
+        { title: "Ghungroo", artist: "Arijit Singh", mood: "energetic" },
+        { title: "Bhool Bhulaiyaa 2 Title Track", artist: "Neeraj Shridhar, Mellow D", mood: "energetic" },
+        { title: "Muqabla", artist: "Yash, Shankar Mahadevan", mood: "energetic" },
+        { title: "Dance Basanti", artist: "Udit Narayan, Sachin-Jigar", mood: "energetic" },
+        { title: "London Thumakda", artist: "Labh Janjua, Neha Kakkar", mood: "energetic" },
+        
+        // Sad (dil tuta, emotional)
+        { title: "Channa Mereya", artist: "Arijit Singh", mood: "sad" },
+        { title: "Agar Tum Saath Ho", artist: "Alka Yagnik, Arijit Singh", mood: "sad" },
+        { title: "Tujhe Kitna Chahne Lage", artist: "Arijit Singh", mood: "sad" },
+        { title: "Muskurane", artist: "Arijit Singh", mood: "sad" },
+        { title: "Phir Le Aya Dil", artist: "Rekha Bhardwaj", mood: "sad" },
+        { title: "Zara Sa", artist: "K.K.", mood: "sad" },
+        { title: "Humsafar", artist: "Arijit Singh", mood: "sad" },
+        { title: "Tadap Tadap Ke", artist: "K.K.", mood: "sad" },
+        { title: "Bekhayali", artist: "Sachet Tandon", mood: "sad" },
+        { title: "Kaise Hua", artist: "Vishal Mishra", mood: "sad" },
+        { title: "Dard Dilo Ke", artist: "Mohammad Irfan", mood: "sad" },
+        { title: "Ae Dil Hai Mushkil", artist: "Arijit Singh", mood: "sad" },
+        
+        // Chill / Lo-fi / Relax
+        { title: "Brown Rang (Lo-fi)", artist: "Yo Yo Honey Singh", mood: "chill" },
+        { title: "Ishq Wala Love", artist: "Neeti Mohan, Shekhar Ravjiani", mood: "chill" },
+        { title: "Tera Hone Laga Hoon", artist: "Atif Aslam, Alisha Chinai", mood: "chill" },
+        { title: "Neele Neele Ambar Par", artist: "Kishore Kumar", mood: "chill" },
+        { title: "Pal", artist: "Arijit Singh, Shreya Ghoshal", mood: "chill" },
+        { title: "Tu Jaane Na", artist: "Atif Aslam", mood: "chill" },
+        { title: "Kun Faya Kun", artist: "A.R. Rahman, Javed Ali", mood: "chill" },
+        { title: "Maula Mere Le Le Meri Jaan", artist: "Salim-Sulaiman", mood: "chill" },
+        { title: "Rangi Saari", artist: "Kavita Seth, Kanishk Seth", mood: "chill" },
+        { title: "Dil Ibaadat", artist: "K.K.", mood: "chill" },
+        { title: "Tum Mile", artist: "Neeraj Shridhar", mood: "chill" },
+        { title: "Saware", artist: "Arijit Singh", mood: "chill" },
+        
+        // Devotional / Peace / Spiritual
+        { title: "Shiv Tandav Stotram", artist: "Shankar Mahadevan", mood: "devotional" },
+        { title: "Waheguru Waheguru", artist: "Harshdeep Kaur", mood: "devotional" },
+        { title: "Madhaniya", artist: "Neha Kakkar, Manan Bhardwaj", mood: "devotional" },
+        { title: "Teri Mitti", artist: "Arko, B Praak", mood: "devotional" },
+        { title: "Har Har Shambhu", artist: "Jeetu Sharma", mood: "devotional" },
+        { title: "Hey Ram", artist: "A.R. Rahman", mood: "devotional" },
+        { title: "Vande Mataram", artist: "A.R. Rahman", mood: "devotional" },
+        { title: "Shri Krishna Govind Hare", artist: "Jagjit Singh", mood: "devotional" },
+        { title: "Aigiri Nandini", artist: "Rashmi Agdekar", mood: "devotional" },
+        { title: "Om Namah Shivaya", artist: "Uma Mohan", mood: "devotional" },
+        
+        // Bonus more romantic + energetic to make endless richer
+        { title: "Kesariya", artist: "Arijit Singh", mood: "romantic" },
+        { title: "Deva Deva", artist: "Arijit Singh", mood: "energetic" },
+        { title: "Jhoome Jo Pathaan", artist: "Arijit Singh, Sukriti Kakar", mood: "energetic" },
+        { title: "Manike", artist: "Yohani, Jubin Nautiyal", mood: "chill" },
+        { title: "Rait Zara Si", artist: "Arijit Singh", mood: "sad" },
+        { title: "Mann Bharrya 2.0", artist: "B Praak", mood: "sad" },
+        { title: "Lae Dooba", artist: "Sunidhi Chauhan, Arijit Singh", mood: "romantic" },
+        { title: "Gallan Goodiyaan", artist: "Yashita Sharma, Manish Paul", mood: "energetic" },
+        { title: "Tareefan", artist: "Badshah, QARAN", mood: "energetic" },
+        { title: "Ghar More Pardesiya", artist: "Shreya Ghoshal, Vaishali Mhade", mood: "devotional" },
+    ];
+    
+    // Additional expansion — just to ensure endless suggestions truly feel massive 
+    // Let's push a few extra duplicates with slight variations? not necessary but for richness
+    const extraSongs = [
+        { title: "Dilbaro", artist: "Harshdeep Kaur, Shankar Mahadevan", mood: "devotional" },
+        { title: "Bom Diggy Diggy", artist: "Zack Knight, Jasmin Walia", mood: "energetic" },
+        { title: "The Breakup Song", artist: "Arijit Singh, Badshah", mood: "sad" },
+        { title: "Bekarar", artist: "Pawandeep Rajan", mood: "romantic" },
+        { title: "Dhokha", artist: "Arijit Singh", mood: "sad" },
+        { title: "Mast Magan", artist: "Arijit Singh, Chinmayi", mood: "romantic" },
+    ];
+    MASTER_SONGS.push(...extraSongs);
+    
+    // Moods definition & display order
+    const MOODS = [
+        { id: "romantic", label: "💖 ROMANTIC", icon: "❤️" },
+        { id: "energetic", label: "⚡ ENERGETIC", icon: "🔥" },
+        { id: "sad", label: "😔 SAD", icon: "🌧️" },
+        { id: "chill", label: "🌙 CHILL VIBE", icon: "🍃" },
+        { id: "devotional", label: "🕉️ DEVOTIONAL", icon: "🙏" }
+    ];
+    
+    // DOM elements
+    const moodGridEl = document.getElementById("moodGrid");
+    const songsContainer = document.getElementById("songsContainer");
+    const songCountSpan = document.getElementById("songCount");
+    const loadTrigger = document.getElementById("loadTrigger");
+    const endMessageContainer = document.getElementById("endMessageContainer");
+    
+    // State
+    let currentMood = "romantic";  // default
+    let filteredSongs = [];         // songs filtered by current mood
+    let displayedCount = 0;         // how many songs rendered currently
+    const CHUNK_SIZE = 8;           // load 8 songs per scroll / initial render
+    let isLoading = false;
+    let hasMore = true;
+    let observer = null;
+    
+    // helper: filter songs based on mood
+    function updateFilteredSongs() {
+        filteredSongs = MASTER_SONGS.filter(song => song.mood === currentMood);
+        // shuffle? not required, but you can keep original order but we want endless fresh suggestions
+        // for better endless experience, we can shuffle once per mood? No, keeps repeating same order.
+        // to make endless suggestions feel fresh but not random everytime, we keep original but it's ok.
+        // However we can also randomize order each time mood changes for discovery.
+        filteredSongs = shuffleArray([...filteredSongs]);
+        // reset pagination
+        displayedCount = 0;
+        hasMore = filteredSongs.length > 0;
+        // clear container and end message
+        songsContainer.innerHTML = "";
+        endMessageContainer.innerHTML = "";
+        if (filteredSongs.length === 0) {
+            songCountSpan.innerText = "0 songs";
+            const emptyMsg = document.createElement("div");
+            emptyMsg.className = "end-message";
+            emptyMsg.innerText = "✨ No songs for this mood yet, but our library grows daily! ✨";
+            endMessageContainer.appendChild(emptyMsg);
+            hasMore = false;
+            return;
+        }
+        songCountSpan.innerText = `${filteredSongs.length} songs available`;
+        loadMoreSongs(); // initial load
+    }
+    
+    // Fisher-Yates shuffle for variety (fresh endless suggestions)
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+    
+    // load next chunk
+    function loadMoreSongs() {
+        if (isLoading) return;
+        if (!hasMore) {
+            if (filteredSongs.length > 0 && displayedCount >= filteredSongs.length) {
+                // all songs loaded, show end message
+                if (!document.querySelector(".end-message-custom")) {
+                    const endDiv = document.createElement("div");
+                    endDiv.className = "end-message end-message-custom";
+                    endDiv.innerText = "🎶 ये थे सारे गाने! नए मूड ट्राई करें या फिर से सुनें ✨ (Endless recommendations — change mood for fresh playlist)";
+                    endMessageContainer.appendChild(endDiv);
+                }
+            }
+            return;
+        }
+        isLoading = true;
+        
+        // simulate micro delay for smooth UX
+        setTimeout(() => {
+            const start = displayedCount;
+            const end = Math.min(start + CHUNK_SIZE, filteredSongs.length);
+            if (start >= filteredSongs.length) {
+                hasMore = false;
+                isLoading = false;
+                if (filteredSongs.length > 0) {
+                    const endDiv = document.createElement("div");
+                    endDiv.className = "end-message end-message-custom";
+                    endDiv.innerText = "✨ आप सभी गाने सुन चुके! दूसरा मूड चुनकर और सुझाव पाएं ✨";
+                    endMessageContainer.appendChild(endDiv);
+                }
+                return;
+            }
+            
+            const chunk = filteredSongs.slice(start, end);
+            renderSongs(chunk);
+            displayedCount = end;
+            if (displayedCount >= filteredSongs.length) {
+                hasMore = false;
+                if (filteredSongs.length > 0) {
+                    const endDiv = document.createElement("div");
+                    endDiv.className = "end-message end-message-custom";
+                    endDiv.innerText = "🌟 आपने ये मूड के सारे गाने देख लिए! नया मूड चुनें और अनंत संगीत का आनंद लें 🌟";
+                    endMessageContainer.appendChild(endDiv);
+                }
+            }
+            isLoading = false;
+            updateSongCountDisplay();
+        }, 120);
+    }
+    
+    function renderSongs(songsArray) {
+        for (let song of songsArray) {
+            const card = document.createElement("div");
+            card.className = "song-card";
+            // add click interaction (just alert with song info, fun user feedback)
+            card.addEventListener("click", (e) => {
+                e.stopPropagation();
+                // nice subtle "now playing" vibe
+                alert(`🎵 Now vibing: ${song.title} by ${song.artist} 🎧\n✨ Keep exploring endless Hindi melodies!`);
+                // you could extend to external link but it's a recommendation website with feel.
+            });
+            card.innerHTML = `
+                <div class="song-title">${escapeHtml(song.title)}</div>
+                <div class="song-artist">${escapeHtml(song.artist)}</div>
+                <div class="mood-tag">#${currentMoodLabel()}</div>
+                <div class="click-hint">🎼 tap to play vibe</div>
+            `;
+            songsContainer.appendChild(card);
+        }
+    }
+    
+    function currentMoodLabel() {
+        const moodObj = MOODS.find(m => m.id === currentMood);
+        return moodObj ? moodObj.label.split(" ")[1] || currentMood : currentMood;
+    }
+    
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+    
+    function updateSongCountDisplay() {
+        if (filteredSongs.length) {
+            songCountSpan.innerText = `${displayedCount} / ${filteredSongs.length} songs`;
+        } else {
+            songCountSpan.innerText = `0 songs`;
+        }
+    }
+    
+    // handle mood change
+    function setActiveMood(moodId) {
+        currentMood = moodId;
+        // update active button UI
+        document.querySelectorAll('.mood-btn').forEach(btn => {
+            if (btn.dataset.mood === moodId) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+        // reset infinite scroll state & re-initiate filtered songs
+        if (observer) observer.disconnect();
+        updateFilteredSongs();
+        setupIntersectionObserver();
+    }
+    
+    // Intersection Observer for infinite scroll
+    function setupIntersectionObserver() {
+        if (observer) observer.disconnect();
+        const options = {
+            root: null,
+            rootMargin: "0px 0px 150px 0px",
+            threshold: 0.1
+        };
+        observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting && !isLoading && hasMore) {
+                    loadMoreSongs();
+                }
+            });
+        }, options);
+        if (loadTrigger) observer.observe(loadTrigger);
+    }
+    
+    // render mood buttons
+    function buildMoodUI() {
+        moodGridEl.innerHTML = "";
+        MOODS.forEach(mood => {
+            const btn = document.createElement("button");
+            btn.className = "mood-btn";
+            if (mood.id === currentMood) btn.classList.add("active");
+            btn.dataset.mood = mood.id;
+            btn.innerHTML = `${mood.icon} ${mood.label}`;
+            btn.addEventListener("click", () => {
+                if (currentMood === mood.id) return;
+                setActiveMood(mood.id);
+            });
+            moodGridEl.appendChild(btn);
+        });
+    }
+    
+    // initial load
+    function init() {
+        buildMoodUI();
+        // initial filtering (romantic)
+        currentMood = "romantic";
+        document.querySelectorAll('.mood-btn').forEach(btn => {
+            if (btn.dataset.mood === "romantic") btn.classList.add('active');
+        });
+        updateFilteredSongs();
+        setupIntersectionObserver();
+    }
+    
+    // on window resize or small re-trigger but fine
+    window.addEventListener('load', init);
+</script>
+</body>
+</html>
